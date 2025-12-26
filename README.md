@@ -1,10 +1,198 @@
-# Shopify App Template - React Router
+# Countdown Promo App - Shopify App
 
-This is a template for building a [Shopify app](https://shopify.dev/docs/apps/getting-started) using [React Router](https://reactrouter.com/).  It was forked from the [Shopify Remix app template](https://github.com/Shopify/shopify-app-template-remix) and converted to React Router.
+A Shopify app for creating and managing countdown timers with support for fixed and evergreen timers, product/collection targeting, and basic analytics.
 
-Rather than cloning this repo, follow the [Quick Start steps](https://github.com/Shopify/shopify-app-template-react-router#quick-start).
+## Features
 
-Visit the [`shopify.dev` documentation](https://shopify.dev/docs/api/shopify-app-react-router) for more details on the React Router app package.
+- **Fixed Timers**: Create countdown timers with specific start and end dates
+- **Evergreen Timers**: Session-based timers that reset per visitor (stored in localStorage)
+- **Targeting**: Apply timers to all products, specific products, or specific collections
+- **Customization**: Customize timer appearance (colors, position, text) to match your brand
+- **Analytics**: Track impression counts for your timers
+- **Visual Urgency**: Automatic visual cues when timers are close to expiring
+
+## Architecture
+
+### Technology Stack
+
+- **Frontend**: React Router v7 (Shopify Admin Interface)
+- **Backend**: Express.js (RESTful API)
+- **Database**: MongoDB with Mongoose ODM
+- **Frontend UI**: Shopify Polaris Web Components
+- **Storefront Widget**: Vanilla JavaScript (lightweight, ~15KB target)
+- **Extension Type**: Theme App Extension
+
+### Architecture Overview
+
+This app follows a **separated frontend/backend architecture**:
+
+```
+┌─────────────────┐         ┌─────────────────┐         ┌─────────────────┐
+│   Frontend       │────────▶│   Backend        │────────▶│   MongoDB       │
+│   (React Router) │  HTTP   │   (Express.js)  │  ODM    │   Database      │
+│   Port: 3000     │         │   Port: 3001    │         │                 │
+└─────────────────┘         └─────────────────┘         └─────────────────┘
+```
+
+### Data Architecture
+
+The app uses MongoDB with Mongoose ODM with the following models:
+
+- **Timer Model**: Stores timer configurations with multi-tenant isolation via `shop` field
+- **TimerAnalytics Model**: Tracks individual timer impressions and views
+- **Session Model**: Handles Shopify app authentication sessions (for MongoDB session storage)
+
+### API Design
+
+#### Backend API Routes (Express Server - Port 3001)
+
+**Admin Routes (Authenticated via `X-Shopify-Shop-Domain` header):**
+- `GET /api/timers` - List all timers for the authenticated shop
+- `POST /api/timers` - Create a new timer
+- `GET /api/timers/:id` - Get a specific timer
+- `PUT /api/timers/:id` - Update a timer
+- `DELETE /api/timers/:id` - Delete a timer
+
+**Public Route (Unauthenticated):**
+- `GET /api/timers/public?shop=example.myshopify.com&productId=...&collectionId=...` - Fetch active timers for storefront
+  - Returns only active timers matching the product/collection context
+  - Includes 5-minute cache headers for performance
+  - Automatically increments impression counts
+  - CORS enabled for cross-origin requests
+
+#### Frontend Proxy Routes (React Router - Port 3000)
+
+The frontend includes proxy routes that forward requests to the Express backend:
+- `/app/api/timers` - Proxies to backend `/api/timers`
+- `/app/api/timers/:id` - Proxies to backend `/api/timers/:id`
+
+### Client-Side App (Admin)
+
+The admin interface is built with:
+- React Router for routing
+- Shopify Polaris Web Components for UI
+- App Bridge for Shopify integration
+- Resource Picker for product/collection selection
+
+**Routes:**
+- `/app` - Dashboard showing all timers with status and analytics
+- `/app/timers/new` - Create new timer form
+- `/app/timers/:id/edit` - Edit existing timer
+
+### Widget-Side App (Storefront)
+
+The storefront widget is implemented as a Theme App Extension:
+
+- **Location**: `extensions/countdown-timer/`
+- **Technology**: Vanilla JavaScript (no framework dependencies for size optimization)
+- **Size Target**: ~15KB gzipped
+- **Features**:
+  - Efficient caching (5-minute TTL)
+  - Handles both fixed and evergreen timers
+  - Evergreen timers use localStorage for session persistence
+  - Automatic refresh every 5 minutes
+  - Smooth countdown animation
+  - Visual urgency indicators when < 1 hour remaining
+
+**Usage**: Merchants add the "Countdown Timer" block to their theme sections via the theme editor.
+
+### Backend Structure
+
+```
+backend/
+├── server.js              # Express server entry point
+├── models/                # Mongoose models
+│   ├── Timer.js
+│   ├── TimerAnalytics.js
+│   └── Session.js
+├── routes/                # Express routes
+│   ├── timers.js          # Admin timer routes
+│   └── publicTimers.js    # Public storefront route
+└── middleware/
+    └── auth.js            # Authentication middleware
+```
+
+### Frontend Structure
+
+```
+app/
+├── routes/                # React Router routes
+│   ├── app._index.jsx     # Dashboard
+│   ├── app.timers.new.jsx # Create timer
+│   ├── app.timers.$id.edit.jsx # Edit timer
+│   ├── app.api.timers.jsx # Proxy to backend
+│   └── app.api.timers.$id.jsx # Proxy to backend
+└── config.js              # Backend API URL configuration
+```
+
+### Caching Strategy
+
+- **Public API**: 5-minute HTTP cache headers
+- **Client-side**: In-memory cache with 5-minute TTL
+- **Evergreen Timers**: localStorage-based session tracking
+
+### Rate Limiting
+
+The public API endpoint is designed to handle storefront traffic. For production, consider:
+- Implementing rate limiting middleware (e.g., express-rate-limit)
+- Using a CDN for static assets
+- MongoDB connection pooling for high-traffic stores
+
+### Multi-Tenant Isolation
+
+All database queries are scoped by the `shop` field, ensuring complete data isolation between different Shopify stores using the app.
+
+### Environment Variables
+
+Create a `.env` file in the root directory:
+
+```env
+# Backend Server
+PORT=3001
+NODE_ENV=development
+FRONTEND_URL=http://localhost:3000
+
+# MongoDB Configuration
+MONGODB_URI=mongodb://localhost:27017/countdown-timer-app
+# For MongoDB Atlas: mongodb+srv://username:password@cluster.mongodb.net/countdown-timer-app
+
+# Backend API URL (used by frontend)
+BACKEND_API_URL=http://localhost:3001
+```
+
+### Running the Application
+
+1. **Install dependencies:**
+   ```bash
+   npm install
+   ```
+
+2. **Start MongoDB** (if running locally):
+   ```bash
+   # Using Docker
+   docker run -d -p 27017:27017 --name mongodb mongo
+   
+   # Or use MongoDB Atlas (cloud)
+   ```
+
+3. **Start the backend server:**
+   ```bash
+   npm run dev:backend
+   ```
+
+4. **Start the frontend (in another terminal):**
+   ```bash
+   npm run dev
+   ```
+
+5. **Or run both simultaneously:**
+   ```bash
+   npm run dev:all
+   ```
+
+## Quick Start
+
+This app is based on the [Shopify React Router app template](https://github.com/Shopify/shopify-app-template-react-router).
 
 ## Upgrading from Remix
 
@@ -86,21 +274,13 @@ For more information on the Shopify Dev MCP please read [the  documentation](htt
 
 ### Application Storage
 
-This template uses [Prisma](https://www.prisma.io/) to store session data, by default using an [SQLite](https://www.sqlite.org/index.html) database.
-The database is defined as a Prisma schema in `prisma/schema.prisma`.
+This app uses [MongoDB](https://www.mongodb.com/) with [Mongoose](https://mongoosejs.com/) ODM to store session data and timer configurations.
 
-This use of SQLite works in production if your app runs as a single instance.
-The database that works best for you depends on the data your app needs and how it is queried.
-Here’s a short list of databases providers that provide a free tier to get started:
+**Database Options:**
+- **Local MongoDB**: Run MongoDB locally using Docker or a local installation
+- **MongoDB Atlas** (Recommended): Free tier available at [MongoDB Atlas](https://www.mongodb.com/atlas/database)
 
-| Database   | Type             | Hosters                                                                                                                                                                                                                               |
-| ---------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| MySQL      | SQL              | [Digital Ocean](https://www.digitalocean.com/products/managed-databases-mysql), [Planet Scale](https://planetscale.com/), [Amazon Aurora](https://aws.amazon.com/rds/aurora/), [Google Cloud SQL](https://cloud.google.com/sql/docs/mysql) |
-| PostgreSQL | SQL              | [Digital Ocean](https://www.digitalocean.com/products/managed-databases-postgresql), [Amazon Aurora](https://aws.amazon.com/rds/aurora/), [Google Cloud SQL](https://cloud.google.com/sql/docs/postgres)                                   |
-| Redis      | Key-value        | [Digital Ocean](https://www.digitalocean.com/products/managed-databases-redis), [Amazon MemoryDB](https://aws.amazon.com/memorydb/)                                                                                                        |
-| MongoDB    | NoSQL / Document | [Digital Ocean](https://www.digitalocean.com/products/managed-databases-mongodb), [MongoDB Atlas](https://www.mongodb.com/atlas/database)                                                                                                  |
-
-To use one of these, you can use a different [datasource provider](https://www.prisma.io/docs/reference/api-reference/prisma-schema-reference#datasource) in your `schema.prisma` file, or a different [SessionStorage adapter package](https://github.com/Shopify/shopify-api-js/blob/main/packages/shopify-api/docs/guides/session-storage.md).
+The database connection string is configured via the `MONGODB_URI` environment variable. See `env.example` for configuration details.
 
 ### Build
 
@@ -137,15 +317,22 @@ When you reach the step for [setting up environment variables](https://shopify.d
 
 ## Gotchas / Troubleshooting
 
-### Database tables don't exist
+### MongoDB Connection Issues
 
-If you get an error like:
+If you get a MongoDB connection error:
 
-```
-The table `main.Session` does not exist in the current database.
-```
+1. **Check MongoDB is running:**
+   ```bash
+   # Using Docker
+   docker run -d -p 27017:27017 --name mongodb mongo
+   ```
 
-Create the database for Prisma. Run the `setup` script in `package.json` using `npm`, `yarn` or `pnpm`.
+2. **Verify MONGODB_URI in .env file:**
+   ```env
+   MONGODB_URI=mongodb://localhost:27017/countdown-timer-app
+   ```
+
+3. **For MongoDB Atlas:** Ensure your connection string includes authentication credentials and network access is configured.
 
 ### Navigating/redirecting breaks an embedded app
 
@@ -204,23 +391,9 @@ To test [streaming using await](https://reactrouter.com/api/components/Await#awa
 
 This is because a JWT token is expired.  If you  are consistently getting this error, it could be that the clock on your machine is not in sync with the server.  To fix this ensure you have enabled "Set time and date automatically" in the "Date and Time" settings on your computer.
 
-### Using MongoDB and Prisma
+### MongoDB Connection Pooling
 
-If you choose to use MongoDB with Prisma, there are some gotchas in Prisma's MongoDB support to be aware of. Please see the [Prisma SessionStorage README](https://www.npmjs.com/package/@shopify/shopify-app-session-storage-prisma#mongodb).
-
-### Unable to require(`C:\...\query_engine-windows.dll.node`).
-
-Unable to require(`C:\...\query_engine-windows.dll.node`).
-  The Prisma engines do not seem to be compatible with your system.
-
-  query_engine-windows.dll.node is not a valid Win32 application.
-
-**Fix:** Set the environment variable:
-```shell
-PRISMA_CLIENT_ENGINE_TYPE=binary
-```
-
-This forces Prisma to use the binary engine mode, which runs the query engine as a separate process and can work via emulation on Windows ARM64.
+Mongoose automatically handles connection pooling. For production, ensure your MongoDB instance can handle the expected connection load. MongoDB Atlas provides connection pooling out of the box.
 
 ## Resources
 

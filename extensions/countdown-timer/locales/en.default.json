@@ -1,0 +1,14 @@
+{
+  "countdown_timer": {
+    "name": "Countdown Timer",
+    "settings": {
+      "position": {
+        "label": "Position"
+      },
+      "api_url": {
+        "label": "API URL",
+        "info": "Leave empty to use default. Set to your app's public API endpoint if using app proxy."
+      }
+    }
+  }
+}
