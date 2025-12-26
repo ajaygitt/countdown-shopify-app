@@ -13,22 +13,20 @@ export default function NewTimer() {
   const shopify = useAppBridge();
   const [loading, setLoading] = useState(false);
 
-  // Form State
   const [name, setName] = useState("");
-  const [type, setType] = useState("fixed"); // fixed | evergreen
+  const [type, setType] = useState("fixed");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [duration, setDuration] = useState("3600");
-  const [targetType, setTargetType] = useState("all"); // all | products | collections
+  const [targetType, setTargetType] = useState("all");
   const [productIds, setProductIds] = useState([]);
   const [collectionIds, setCollectionIds] = useState([]);
   
-  // Appearance State
   const [backgroundColor, setBackgroundColor] = useState("#000000");
   const [textColor, setTextColor] = useState("#FFFFFF");
-  const [position, setPosition] = useState("top"); // top | bottom | inline
+  const [position, setPosition] = useState("top");
   const [message, setMessage] = useState("Hurry! Sale ends in:");
-  const [isActive, setIsActive] = useState("true"); // "true" or "false" string for select
+  const [isActive, setIsActive] = useState("true");
 
   const handleProductSelection = async () => {
     const selected = await shopify.resourcePicker({
@@ -146,8 +144,6 @@ export default function NewTimer() {
       <h1 style={{ marginBottom: "20px" }}>Create Countdown Timer</h1>
       
       <form onSubmit={handleSubmit}>
-        
-        {/* Basic Information */}
         <div style={sectionStyle}>
           <h2 style={{ marginTop: 0 }}>Basic Information</h2>
           
@@ -215,7 +211,6 @@ export default function NewTimer() {
           )}
         </div>
 
-        {/* Targeting */}
         <div style={sectionStyle}>
           <h2 style={{ marginTop: 0 }}>Targeting</h2>
           
@@ -251,7 +246,6 @@ export default function NewTimer() {
           )}
         </div>
 
-        {/* Appearance */}
         <div style={sectionStyle}>
           <h2 style={{ marginTop: 0 }}>Appearance</h2>
           
@@ -300,7 +294,6 @@ export default function NewTimer() {
           </div>
         </div>
 
-        {/* Actions */}
         <div style={{ marginTop: "20px" }}>
           <button type="submit" disabled={loading} style={buttonStyle}>
             {loading ? "Creating..." : "Create Timer"}
@@ -313,5 +306,3 @@ export default function NewTimer() {
     </div>
   );
 }
-
-

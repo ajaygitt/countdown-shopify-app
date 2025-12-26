@@ -4,7 +4,6 @@ import TimerAnalytics from '../models/TimerAnalytics.js';
 
 const router = express.Router();
 
-// GET /api/timers/public - Public endpoint for storefront
 router.get('/', async (req, res) => {
   try {
     const { shop, productId, collectionId } = req.query;
@@ -13,7 +12,6 @@ router.get('/', async (req, res) => {
       return res.status(400).json({ error: 'Shop parameter is required' });
     }
 
-    // Get all active timers for this shop
     const allTimers = await Timer.find({
       shop: shop,
       isActive: true
@@ -23,7 +21,6 @@ router.get('/', async (req, res) => {
     const activeTimers = [];
 
     for (const timer of allTimers) {
-      // Check if timer is currently active based on type
       let isCurrentlyActive = false;
 
       if (timer.type === 'fixed') {
@@ -36,13 +33,11 @@ router.get('/', async (req, res) => {
           isCurrentlyActive = now <= endDate;
         }
       } else if (timer.type === 'evergreen') {
-        // Evergreen timers are always active (handled client-side)
         isCurrentlyActive = true;
       }
 
       if (!isCurrentlyActive) continue;
 
-      // Check targeting
       if (timer.targetType === 'all') {
         activeTimers.push(timer);
       } else if (timer.targetType === 'products' && productId) {
@@ -56,13 +51,11 @@ router.get('/', async (req, res) => {
       }
     }
 
-    // Increment impression count for returned timers
     for (const timer of activeTimers) {
       await Timer.findByIdAndUpdate(timer._id, {
         $inc: { impressions: 1 }
       });
 
-      // Log analytics
       await TimerAnalytics.create({
         timerId: timer._id,
         shop: shop,
@@ -70,7 +63,6 @@ router.get('/', async (req, res) => {
       });
     }
 
-    // Format timers for response
     const formattedTimers = activeTimers.map(timer => ({
       id: timer._id.toString(),
       shop: timer.shop,
@@ -92,7 +84,6 @@ router.get('/', async (req, res) => {
       updatedAt: timer.updatedAt.toISOString()
     }));
 
-    // Set cache headers (5 minutes) and CORS headers
     res.set({
       'Cache-Control': 'public, max-age=300',
       'Access-Control-Allow-Origin': '*',
@@ -110,7 +101,6 @@ router.get('/', async (req, res) => {
   }
 });
 
-// Handle CORS preflight
 router.options('/', (req, res) => {
   res.set({
     'Access-Control-Allow-Origin': '*',
@@ -121,4 +111,3 @@ router.options('/', (req, res) => {
 });
 
 export default router;
-

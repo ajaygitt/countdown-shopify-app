@@ -1,15 +1,5 @@
-/**
- * Countdown Timer Widget
- * Lightweight Preact-based countdown timer for Shopify storefront
- * ~15KB gzipped target
- */
-
 (function() {
   'use strict';
-
-  console.log("extensions countdown-timer.js loaded");
-  // Minimal Preact-like implementation for size optimization
-  // Using vanilla JS to keep bundle size small
 
   class CountdownTimer {
     constructor(container) {
@@ -18,8 +8,7 @@
       this.productId = container.dataset.productId || null;
       this.collectionId = container.dataset.collectionId || null;
       this.position = container.dataset.position || 'top';
-      // Get API URL from data attribute or use default
-      // Default to backend API URL from environment or localhost
+      
       const backendUrl = "https://477wqb22-3009.use.devtunnels.ms";
       this.apiBase =  `${backendUrl}/api/timers/public`;
       this.timers = [];
@@ -28,7 +17,7 @@
       this.cache = {
         data: null,
         timestamp: 0,
-        ttl: 300000 // 5 minutes
+        ttl: 300000 
       };
 
       this.init();
@@ -45,7 +34,6 @@
     }
 
     async fetchTimers() {
-      // Check cache first
       const now = Date.now();
       if (this.cache.data && (now - this.cache.timestamp) < this.cache.ttl) {
         this.timers = this.cache.data;
@@ -57,8 +45,7 @@
         if (this.productId) params.append('productId', this.productId);
         if (this.collectionId) params.append('collectionId', this.collectionId);
         
-        console.log("Im going to featch the time")
-        const response = await fetch(`https://477wqb22-3009.use.devtunnels.ms/api/timers/public?${params.toString()}`, {
+        const response = await fetch(`${this.apiBase}?${params.toString()}`, {
           headers: {
             'Accept': 'application/json',
           },
@@ -72,7 +59,6 @@
         const data = await response.json();
         this.timers = data.timers || [];
 
-        // Update cache
         this.cache.data = this.timers;
         this.cache.timestamp = now;
       } catch (error) {
@@ -84,8 +70,6 @@
     selectActiveTimer() {
       if (this.timers.length === 0) return null;
 
-      // For now, use the first active timer
-      // In production, you might want to prioritize based on expiry time
       const now = new Date();
 
       for (const timer of this.timers) {
@@ -95,12 +79,10 @@
             return timer;
           }
         } else if (timer.type === 'evergreen') {
-          // Check localStorage for evergreen timer
           const storageKey = `countdown_timer_${timer.id}`;
           const stored = localStorage.getItem(storageKey);
 
           if (!stored) {
-            // First visit - set expiry time
             const expiry = Date.now() + (timer.duration * 1000);
             localStorage.setItem(storageKey, expiry.toString());
             return timer;
@@ -109,7 +91,6 @@
             if (Date.now() < expiry) {
               return timer;
             } else {
-              // Expired - reset for new session
               localStorage.removeItem(storageKey);
               const newExpiry = Date.now() + (timer.duration * 1000);
               localStorage.setItem(storageKey, newExpiry.toString());
@@ -141,9 +122,7 @@
       const remaining = endTime - now;
 
       if (remaining <= 0) {
-        // Timer expired
         if (timer.type === 'evergreen') {
-          // Reset evergreen timer
           const storageKey = `countdown_timer_${timer.id}`;
           localStorage.removeItem(storageKey);
           this.fetchTimers().then(() => {
@@ -182,20 +161,17 @@
         return;
       }
 
-      // Apply timer styles
       const container = this.container.querySelector('.countdown-timer-container');
       if (container) {
         container.style.backgroundColor = this.activeTimer.backgroundColor;
         container.style.color = this.activeTimer.textColor;
       }
 
-      // Update message
       const messageEl = this.container.querySelector('.countdown-timer-message');
       if (messageEl) {
         messageEl.textContent = this.activeTimer.message;
       }
 
-      // Update countdown values
       const updateValue = (selector, value) => {
         const el = this.container.querySelector(selector);
         if (el) {
@@ -208,10 +184,8 @@
       updateValue('.countdown-minutes .countdown-value', timeRemaining.minutes);
       updateValue('.countdown-seconds .countdown-value', timeRemaining.seconds);
 
-      // Show container
       this.container.style.display = 'block';
 
-      // Add urgency class if less than 1 hour remaining
       if (timeRemaining.total < 3600000) {
         this.container.classList.add('countdown-urgent');
       } else {
@@ -220,12 +194,10 @@
     }
 
     startCountdown() {
-      // Update every second
       this.intervalId = setInterval(() => {
         this.render();
       }, 1000);
 
-      // Refresh timer data every 5 minutes
       setInterval(() => {
         this.fetchTimers().then(() => {
           this.render();
@@ -240,7 +212,6 @@
     }
   }
 
-  // Initialize all countdown timers on the page
   function initTimers() {
     const containers = document.querySelectorAll('.countdown-timer-widget');
     const timers = [];
@@ -254,17 +225,14 @@
       }
     });
 
-    // Cleanup on page unload
     window.addEventListener('beforeunload', () => {
       timers.forEach(timer => timer.destroy());
     });
   }
 
-  // Initialize when DOM is ready
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initTimers);
   } else {
     initTimers();
   }
 })();
-

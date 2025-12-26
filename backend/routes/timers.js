@@ -1,11 +1,9 @@
 import express from 'express';
 import Timer from '../models/Timer.js';
-import TimerAnalytics from '../models/TimerAnalytics.js';
 import { authenticateAdmin } from '../middleware/auth.js';
 
 const router = express.Router();
 
-// GET /api/timers - List all timers for the shop
 router.get('/', authenticateAdmin, async (req, res) => {
   try {
     const timers = await Timer.find({ shop: req.shop })
@@ -18,7 +16,6 @@ router.get('/', authenticateAdmin, async (req, res) => {
   }
 });
 
-// GET /api/timers/:id - Get a specific timer
 router.get('/:id', authenticateAdmin, async (req, res) => {
   try {
     const timer = await Timer.findOne({
@@ -37,7 +34,6 @@ router.get('/:id', authenticateAdmin, async (req, res) => {
   }
 });
 
-// POST /api/timers - Create a new timer
 router.post('/', authenticateAdmin, async (req, res) => {
   try {
     const {
@@ -56,7 +52,6 @@ router.post('/', authenticateAdmin, async (req, res) => {
       isActive
     } = req.body;
 
-    // Validation
     if (!name || !type) {
       return res.status(400).json({ error: 'Name and type are required' });
     }
@@ -125,7 +120,6 @@ router.post('/', authenticateAdmin, async (req, res) => {
   }
 });
 
-// PUT /api/timers/:id - Update a timer
 router.put('/:id', authenticateAdmin, async (req, res) => {
   try {
     const timer = await Timer.findOne({
@@ -153,7 +147,6 @@ router.put('/:id', authenticateAdmin, async (req, res) => {
       isActive
     } = req.body;
 
-    // Validation
     if (type === 'fixed' && startDate && endDate) {
       if (new Date(startDate) >= new Date(endDate)) {
         return res.status(400).json({
@@ -170,7 +163,6 @@ router.put('/:id', authenticateAdmin, async (req, res) => {
       }
     }
 
-    // Update timer
     if (name !== undefined) timer.name = name;
     if (type !== undefined) timer.type = type;
     if (startDate !== undefined) timer.startDate = startDate ? new Date(startDate) : null;
@@ -197,7 +189,6 @@ router.put('/:id', authenticateAdmin, async (req, res) => {
   }
 });
 
-// DELETE /api/timers/:id - Delete a timer
 router.delete('/:id', authenticateAdmin, async (req, res) => {
   try {
     const timer = await Timer.findOneAndDelete({
@@ -217,4 +208,3 @@ router.delete('/:id', authenticateAdmin, async (req, res) => {
 });
 
 export default router;
-

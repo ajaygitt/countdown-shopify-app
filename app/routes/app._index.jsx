@@ -7,8 +7,6 @@ import { BACKEND_API_URL } from "../config.js";
 
 export const loader = async ({ request }) => {
   await authenticate.admin(request);
-  
-  // Fetch timers from Express backend
   const { session } = await authenticate.admin(request);
   
   try {
@@ -80,7 +78,7 @@ export default function TimersDashboard() {
       if (endDate && now > endDate) {
         return { label: "Expired", variant: "critical" };
       }
-      if (endDate && (new Date(endDate) - now) < 3600000) { // Less than 1 hour
+      if (endDate && (new Date(endDate) - now) < 3600000) { 
         return { label: "Expiring Soon", variant: "warning" };
       }
       return { label: "Active", variant: "success" };
@@ -93,7 +91,6 @@ export default function TimersDashboard() {
     if (!dateString) return "N/A";
     return new Date(dateString).toLocaleString();
   };
-
 
   return (
     <s-page
@@ -162,8 +159,8 @@ export default function TimersDashboard() {
                         {timer.targetType === "all"
                           ? "All Products"
                           : timer.targetType === "products"
-                          ? `${JSON.parse(timer.productIds || "[]").length} Products`
-                          : `${JSON.parse(timer.collectionIds || "[]").length} Collections`}
+                          ? `${(timer.productIds || []).length} Products`
+                          : `${(timer.collectionIds || []).length} Collections`}
                       </s-text>
                     </s-stack>
                     

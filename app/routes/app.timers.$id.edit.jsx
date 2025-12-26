@@ -16,7 +16,6 @@ export default function EditTimer() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
-  // Form State
   const [name, setName] = useState("");
   const [type, setType] = useState("fixed");
   const [startDate, setStartDate] = useState("");
@@ -26,12 +25,11 @@ export default function EditTimer() {
   const [productIds, setProductIds] = useState([]);
   const [collectionIds, setCollectionIds] = useState([]);
   
-  // Appearance State
   const [backgroundColor, setBackgroundColor] = useState("#000000");
   const [textColor, setTextColor] = useState("#FFFFFF");
   const [position, setPosition] = useState("top");
   const [message, setMessage] = useState("");
-  const [isActive, setIsActive] = useState("true"); // string for select
+  const [isActive, setIsActive] = useState("true");
 
   useEffect(() => {
     fetchTimer();
@@ -56,8 +54,8 @@ export default function EditTimer() {
         setMessage(timer.message);
         setIsActive(String(timer.isActive));
 
-        setProductIds(JSON.parse(timer.productIds || "[]").map(id => ({ id })));
-        setCollectionIds(JSON.parse(timer.collectionIds || "[]").map(id => ({ id })));
+        setProductIds(timer.productIds || []);
+        setCollectionIds(timer.collectionIds || []);
       }
     } catch (error) {
       console.error("Error fetching timer:", error);
@@ -191,8 +189,6 @@ export default function EditTimer() {
       <h1 style={{ marginBottom: "20px" }}>Edit Countdown Timer</h1>
       
       <form onSubmit={handleSubmit}>
-        
-        {/* Basic Information */}
         <div style={sectionStyle}>
           <h2 style={{ marginTop: 0 }}>Basic Information</h2>
           
@@ -271,7 +267,6 @@ export default function EditTimer() {
           </div>
         </div>
 
-        {/* Targeting */}
         <div style={sectionStyle}>
           <h2 style={{ marginTop: 0 }}>Targeting</h2>
           
@@ -307,7 +302,6 @@ export default function EditTimer() {
           )}
         </div>
 
-        {/* Appearance */}
         <div style={sectionStyle}>
           <h2 style={{ marginTop: 0 }}>Appearance</h2>
           
@@ -356,7 +350,6 @@ export default function EditTimer() {
           </div>
         </div>
 
-        {/* Actions */}
         <div style={{ marginTop: "20px" }}>
           <button type="submit" disabled={saving} style={buttonStyle}>
             {saving ? "Updating..." : "Update Timer"}
@@ -369,4 +362,3 @@ export default function EditTimer() {
     </div>
   );
 }
-

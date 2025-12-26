@@ -14,7 +14,6 @@ const timerSchema = new mongoose.Schema({
     required: true,
     enum: ['fixed', 'evergreen']
   },
-  // Fixed timer fields
   startDate: {
     type: Date,
     default: null
@@ -23,26 +22,23 @@ const timerSchema = new mongoose.Schema({
     type: Date,
     default: null
   },
-  // Evergreen timer fields
   duration: {
-    type: Number, // Duration in seconds
+    type: Number,
     default: null
   },
-  // Targeting
   targetType: {
     type: String,
     required: true,
     enum: ['all', 'products', 'collections']
   },
   productIds: {
-    type: [String], // Array of product IDs (gid format)
+    type: [String], 
     default: []
   },
   collectionIds: {
-    type: [String], // Array of collection IDs (gid format)
+    type: [String],
     default: []
   },
-  // Appearance customization
   backgroundColor: {
     type: String,
     default: '#000000'
@@ -60,25 +56,21 @@ const timerSchema = new mongoose.Schema({
     type: String,
     default: 'Hurry! Sale ends in:'
   },
-  // Status
   isActive: {
     type: Boolean,
     default: true
   },
-  // Analytics
   impressions: {
     type: Number,
     default: 0
   }
 }, {
-  timestamps: true // Adds createdAt and updatedAt
+  timestamps: true
 });
 
-// Indexes for performance
 timerSchema.index({ shop: 1, isActive: 1 });
 timerSchema.index({ shop: 1, createdAt: -1 });
 
 const Timer = mongoose.model('Timer', timerSchema);
 
 export default Timer;
-

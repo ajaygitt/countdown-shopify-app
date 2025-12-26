@@ -18,7 +18,7 @@ A Shopify app for creating and managing countdown timers with support for fixed 
 - **Frontend**: React Router v7 (Shopify Admin Interface)
 - **Backend**: Express.js (RESTful API)
 - **Database**: MongoDB with Mongoose ODM
-- **Frontend UI**: Shopify Polaris Web Components
+- **Frontend UI**: Standard HTML/CSS (No External UI Libraries)
 - **Storefront Widget**: Vanilla JavaScript (lightweight, ~15KB target)
 - **Extension Type**: Theme App Extension
 
@@ -70,7 +70,7 @@ The frontend includes proxy routes that forward requests to the Express backend:
 
 The admin interface is built with:
 - React Router for routing
-- Shopify Polaris Web Components for UI
+- Standard HTML Elements for UI
 - App Bridge for Shopify integration
 - Resource Picker for product/collection selection
 
@@ -338,7 +338,7 @@ If you get a MongoDB connection error:
 
 Embedded apps must maintain the user session, which can be tricky inside an iFrame. To avoid issues:
 
-1. Use `Link` from `react-router` or `@shopify/polaris`. Do not use `<a>`.
+1. Use `Link` from `react-router`. Do not use `<a>`.
 2. Use `redirect` returned from `authenticate.admin`. Do not use `redirect` from `react-router`
 3. Use `useSubmit` from `react-router`.
 
@@ -407,7 +407,7 @@ Shopify:
 - [Shopify App React Router docs](https://shopify.dev/docs/api/shopify-app-react-router)
 - [Shopify CLI](https://shopify.dev/docs/apps/tools/cli)
 - [Shopify App Bridge](https://shopify.dev/docs/api/app-bridge-library).
-- [Polaris Web Components](https://shopify.dev/docs/api/app-home/polaris-web-components).
+
 - [App extensions](https://shopify.dev/docs/apps/app-extensions/list)
 - [Shopify Functions](https://shopify.dev/docs/api/functions)
 
